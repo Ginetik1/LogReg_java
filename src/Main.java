@@ -5,10 +5,10 @@ import java.util.function.BiFunction;
 public class Main {
     public static final List<Boolean> DATA_MASK = List.of(
             true, true, false, true, false, true, true, false,
-            true, true, true, false
+            false, false, true, false
     );
     public static final int FEATURE_COUNT = (int) DATA_MASK.stream().filter(d -> d).count()+1;
-    public static final int ITERATIONS = 10000;
+    public static final int ITERATIONS = 5000;
     public static final Double MIN_DELTA = 0.00001d;
     public static final Double SPEED = 0.00005d;
     public static final Double TEST_SPLIT_FACTOR = 0.33;
@@ -28,21 +28,15 @@ public class Main {
         for (int i = 0; i < channel.length(); i++) {
             cache.add( (char) channel.readByte());
             if (cache.getLast() == '\n' || cache.getLast() == ';') {
+                maskPointer++;
+                if (maskPointer > DATA_MASK.size()-1) maskPointer = 0;
                 if (DATA_MASK.get(maskPointer)) {
-                    maskPointer++;
-                    if (maskPointer > DATA_MASK.size()-1) maskPointer = 0;
                     cache.removeLast();
-                    if (cache.getLast() == 'M') out.add(0.0);
-                        else if (cache.getLast() == 'B') out.add(1.0);
-                     else {
-                        String k = "";
-                        for (Character r: cache) {k = k.concat(r.toString());}
-                        out.add(Double.parseDouble(k));
-                     }
+                    String k = "";
+                    for (Character r: cache) {k = k.concat(r.toString());}
+                    out.add(Double.parseDouble(k));
                     if (!cache.isEmpty()) cache.clear();
                 } else {
-                    maskPointer++;
-                    if (maskPointer > DATA_MASK.size()-1) maskPointer = 0;
                     cache.clear();
                 }
             }
@@ -103,7 +97,6 @@ public class Main {
                                              List<Entry> entries) {
         List<Double> gradient = new ArrayList<>(thetaIn.size());
         List<Double> theta = new ArrayList<>(thetaIn);
-        log.add(costFunctionAsync(LinFunction, theta, entries));
         for (int i = 0; i < theta.size(); i++) {
             theta.set(i, theta.get(i)+epsilon);
             double costPlus = costFunctionAsync(LinFunction, theta, entries);
@@ -156,23 +149,21 @@ public class Main {
         List<Double> dataRed = readData(new File("winequality-white.csv"));
         List<Double> dataWhite = readData(new File("winequality-red.csv"));
 
+        // IDEALLY it should be List<List> of x and List<List> of y as both are lists of vectors
         List<List<Double>> x = new ArrayList<>((int)((dataWhite.size()+dataRed.size())/ Math.pow(TEST_SPLIT_FACTOR,-1)));
         List<Double> y = new ArrayList<>((int)((dataWhite.size()+dataRed.size())/ Math.pow(TEST_SPLIT_FACTOR,-1)));
         List<List<Double>> xTest = new ArrayList<>( (int) ((dataWhite.size()+dataRed.size())/TEST_SPLIT_FACTOR));
         List<Double> yTest = new ArrayList<>((int) ((dataWhite.size()+dataRed.size())/TEST_SPLIT_FACTOR));
         List<Entry> entries = new ArrayList<>(); // Entries for async
 
-        // IDEALLY it should be List<List> of x and List<List> of y as both are lists of vectors
-        // 1 step size for every true in mask
-        // Separating data into sets
-
         {
+            // 1 step size for every true in mask
             for(int i = 0; i < dataWhite.size(); i+= FEATURE_COUNT-1) {
                 List<Double> temp = new ArrayList<>(FEATURE_COUNT);
                 temp.add(1.0);
                 for (int g = 0; g < FEATURE_COUNT-1; g++) {
                     temp.add(dataWhite.get(g+i));
-                }
+                } // Separating data into sets
                 if (RNG.nextDouble() > TEST_SPLIT_FACTOR) {
                     x.add(temp);
                     y.add(1.0);
@@ -205,7 +196,7 @@ public class Main {
             }
         }
 
-        System.out.println("Entries in set: " + x.size());
+        System.out.println("Entries in training set: " + x.size());
         System.out.println("Entries in test set: " + xTest.size());
 
         List<Double> theta = new ArrayList<>(Collections.nCopies(FEATURE_COUNT, 0.0));
@@ -230,11 +221,11 @@ public class Main {
                 theta.set(i, theta.get(i) - gradient.get(i));
             }
 
-
             if (LOGGING && iteration % 100 == 0) {
                 System.out.println("Loss at epoch "+ iteration + ": " + log.getLast());
             }
             iteration++;
+            delta = lengthManhattan(gradient);
         }
         System.out.println("Runtime: " + (System.currentTimeMillis() - start)/1000);
         System.out.println("Iterations: " + iteration);
