@@ -6,8 +6,8 @@ import java.util.function.BiFunction;
 
 public class Main {
     public static final List<Boolean> DATA_MASK = List.of(
-            true, true, true, true, true, true, true, true,
-            true, true, true, true
+            true, true, false, true, false, true, true, false,
+            true, true, true, false
     );
     public static final int FEATURE_COUNT = (int) DATA_MASK.stream().filter(d -> d).count();
     public static final int ITERATIONS = 10000;
@@ -205,8 +205,6 @@ public class Main {
             }
         }
 
-
-
         System.out.println("Entries in set: " + x.size());
         System.out.println("Entries in test set: " + xTest.size());
 
@@ -217,7 +215,6 @@ public class Main {
 
         double delta = Double.MAX_VALUE;
         int iteration = 0;
-        double bias = 0.0;
 
         while (iteration < ITERATIONS && delta > MIN_DELTA) {
             List<Double> gradient;
@@ -238,30 +235,6 @@ public class Main {
                 System.out.println("Loss at epoch "+ iteration + ": " + log.getLast());
             }
             iteration++;
-
-
-//            Batch gradient method
-//            double[] dw = new double[FEATURE_COUNT];
-//            double db = 0.0;
-//
-//            Iterator<Double> yIter = y.iterator();
-//            for (List<Double> i: x) {
-//
-//                double error = sigFunc(LinFunction.apply(i,theta) + bias) - yIter.next();
-//
-//                // Accumulate gradients
-//                for (int j = 0; j < FEATURE_COUNT; j++) {
-//                    dw[j] += error * i.get(j);
-//                }
-//
-//                db += error;
-//            }
-//
-//            // Update weights
-//            for (int j = 0; j < FEATURE_COUNT; j++) {
-//                theta.set(j, (theta.get(j) - SPEED * dw[j] / x.size()));
-//            }
-//            bias -= SPEED * db / x.size();
         }
         System.out.println("Runtime: " + (System.currentTimeMillis() - start)/1000);
         System.out.println("Iterations: " + iteration);
