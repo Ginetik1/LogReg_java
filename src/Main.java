@@ -1,7 +1,5 @@
 import java.io.*;
 import java.util.*;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 import java.util.function.BiFunction;
 
 public class Main {
@@ -26,7 +24,7 @@ public class Main {
         List<Double> out = new ArrayList<>();
         List<Character> cache = new ArrayList<>();
         int maskPointer = 0;
-        try (RandomAccessFile channel = new RandomAccessFile(file, "r");){
+        try (RandomAccessFile channel = new RandomAccessFile(file, "r")){
         for (int i = 0; i < channel.length(); i++) {
             cache.add( (char) channel.readByte());
             if (cache.getLast() == '\n' || cache.getLast() == ';') {
@@ -120,9 +118,9 @@ public class Main {
     public static Double lengthManhattan(List<Double> vector) {
         double sum = 0.0f;
         for (Double i: vector) {
-            sum += (double) Math.pow(i, 2);
+            sum += Math.pow(i, 2);
         }
-        return (double) Math.sqrt(sum);
+        return Math.sqrt(sum);
     }
 
     public static BiFunction<List<Double>, List<Double>, Double> LinFunction = (x,t) -> {
@@ -273,9 +271,9 @@ public class Main {
             if (toWrite.exists()) toWrite.delete();
             toWrite.createNewFile();
             for (Double i : log) {
-                try (FileWriter writer = new FileWriter(toWrite, true);
+                try (FileWriter writer = new FileWriter(toWrite, true)
                 ) {
-                    if (log.getLast() == i) writer.write(i.toString());
+                    if (log.getLast().equals(i)) writer.write(i.toString());
                     else writer.write(i.toString() + ',');
                 }
             }
