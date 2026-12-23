@@ -4,7 +4,7 @@ import numpy as np
 
 costs = []
 iterations = 0
-with open("C:\\Users\\Ginetik\\Work\\BAI\\PRC6\\out.txt") as file:
+with open("out.txt") as file:
     logs = file.read().split(",")
     for i in logs:
         costs.append(float(i))

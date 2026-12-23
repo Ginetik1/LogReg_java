@@ -47,7 +47,8 @@ public class Main {
         return out;
     }
 
-    public static double costCalc(BiFunction<List<Double>, List<Double>, Double> function, Entry in, List<Double> theta) {
+    public static double costCalc(BiFunction<List<Double>, List<Double>, Double> function,
+                                  Entry in, List<Double> theta) {
             if (in.y() == 1) {
                 return leakyLogPos(sigFunc(function.apply(in.x(),theta)));
             } else {
