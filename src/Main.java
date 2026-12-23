@@ -9,7 +9,7 @@ public class Main {
             true, true, false, true, false, true, true, false,
             true, true, true, false
     );
-    public static final int FEATURE_COUNT = (int) DATA_MASK.stream().filter(d -> d).count();
+    public static final int FEATURE_COUNT = (int) DATA_MASK.stream().filter(d -> d).count()+1;
     public static final int ITERATIONS = 10000;
     public static final Double MIN_DELTA = 0.00001d;
     public static final Double SPEED = 0.00005d;
@@ -169,9 +169,10 @@ public class Main {
         // Separating data into sets
 
         {
-            for(int i = 0; i < dataWhite.size(); i+= FEATURE_COUNT) {
+            for(int i = 0; i < dataWhite.size(); i+= FEATURE_COUNT-1) {
                 List<Double> temp = new ArrayList<>(FEATURE_COUNT);
-                for (int g = 0; g < FEATURE_COUNT; g++) {
+                temp.add(1.0);
+                for (int g = 0; g < FEATURE_COUNT-1; g++) {
                     temp.add(dataWhite.get(g+i));
                 }
                 if (RNG.nextDouble() > TEST_SPLIT_FACTOR) {
@@ -183,9 +184,10 @@ public class Main {
                 }
             }
             dataWhite.clear();
-            for(int i = 0; i < dataRed.size(); i+= FEATURE_COUNT) {
+            for(int i = 0; i < dataRed.size(); i+= FEATURE_COUNT-1) {
                 List<Double> temp = new ArrayList<>(FEATURE_COUNT);
-                for (int g = 0; g < FEATURE_COUNT; g++) {
+                temp.add(1.0);
+                for (int g = 0; g < FEATURE_COUNT-1; g++) {
                     temp.add(dataRed.get(g+i));
                 }
                 if (RNG.nextDouble() > TEST_SPLIT_FACTOR) {
